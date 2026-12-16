@@ -1,0 +1,76 @@
+{
+  "control": {
+    "errors_ms": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "rule": "anchorcheck",
+    "decision": "KEEP",
+    "guidance": "If every absolute error is at most the declared tolerance, retain the edit and audition the gaps. Otherwise compare the offset spread, then test the line through the endpoints. The demo's 5 ms window is a synthetic guide-track budget. Set a budget appropriate to the precision of your own markers.",
+    "verified_query": {
+      "question": "decoded sample",
+      "objectId": "sha256-3f324f4e1dfa7709db93154e399edb0c4201043b50f6a4e193b3aaad92a76962",
+      "bundleSha256": "sha256-bb440046d14f4066889773ab8adf6e889e8b6afde0fc4661fe35913ab8728581"
+    }
+  },
+  "late": {
+    "errors_ms": [
+      "20",
+      "20",
+      "20",
+      "20"
+    ],
+    "rule": "shiftcheck",
+    "decision": "PREVIEW_SHIFT",
+    "shift_ms": "-20",
+    "guidance": "Preview the opposite shift. A 12, 13, 14 ms late sequence suggests advancing by 13 ms. Inspect the head for speech that would be cropped. Extend handles or restore a missing leader before moving anything. Preserve sample rate and pitch. Re-measure on the exported render because encoder delay can return.",
+    "verified_query": {
+      "question": "constant move",
+      "objectId": "sha256-088344a2a94bd5a3b229bbc4d55859d274c54916322d6e9b942f93bfe27b0fdf",
+      "bundleSha256": "sha256-015c642d43313f8135bc9f13509f8079256e6e25333fc37cbefd7549f4b68d29"
+    }
+  },
+  "stretch": {
+    "errors_ms": [
+      "0",
+      "10",
+      "15440/441",
+      "50"
+    ],
+    "rule": "bendcheck",
+    "marker": "hatch-shut",
+    "residual_ms": "5/441",
+    "decision": "CHECK_CLOCK",
+    "slope_ppm": "5000",
+    "guidance": "Otherwise report the observed clock slope in ppm, one million times the endpoint error change divided by elapsed reference time in the same units. Positive slope means the dub runs longer. Check declared versus actual rates and export settings. Do a pitch-preserving preview only after confirming a common edit. Sparse anchors cannot establish a cause.",
+    "verified_query": {
+      "question": "interpolate endpoints",
+      "objectId": "sha256-c8856758bb57dbb9cf7b2c4a6b9e9c33dcae0e2194b54980eb5908dc91a14610",
+      "bundleSha256": "sha256-379ca1c19de704725477136fa22f2d40e77802387deea138716faedc6bf79c1e"
+    }
+  },
+  "hidden-splice": {
+    "errors_ms": [
+      "0",
+      "0",
+      "90",
+      "0"
+    ],
+    "rule": "bendcheck",
+    "marker": "hatch-shut",
+    "residual_ms": "90",
+    "decision": "INSPECT_EDIT",
+    "inspect_span": [
+      "cup-down",
+      "tail-pop"
+    ],
+    "guidance": "If any residual exceeds the budget, hold the global retime. Inspect the adjacent spans for a dropped pause, alternate edit or mismatched marker. A +90 ms middle error between two zero errors survives any endpoint-only test. Add landmarks on both sides before changing audio.",
+    "verified_query": {
+      "question": "interpolate endpoints",
+      "objectId": "sha256-c8856758bb57dbb9cf7b2c4a6b9e9c33dcae0e2194b54980eb5908dc91a14610",
+      "bundleSha256": "sha256-379ca1c19de704725477136fa22f2d40e77802387deea138716faedc6bf79c1e"
+    }
+  }
+}

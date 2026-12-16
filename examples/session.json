@@ -1,0 +1,13 @@
+{
+  "reference_hz": 48000,
+  "dub_hz": 44100,
+  "tolerance_ms": 5,
+  "markers": ["leader-pop", "cup-down", "hatch-shut", "tail-pop"],
+  "reference": [48000, 144000, 384000, 528000],
+  "takes": {
+    "control": [44100, 132300, 352800, 485100],
+    "late": [44982, 133182, 353682, 485982],
+    "stretch": [44100, 132741, 354344, 487305],
+    "hidden-splice": [44100, 132300, 356769, 485100]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "control": {
+    "errors_ms": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "rule": "anchorcheck",
+    "decision": "KEEP"
+  },
+  "late": {
+    "errors_ms": [
+      "20",
+      "20",
+      "20",
+      "20"
+    ],
+    "rule": "shiftcheck",
+    "decision": "PREVIEW_SHIFT",
+    "shift_ms": "-20"
+  },
+  "stretch": {
+    "errors_ms": [
+      "0",
+      "10",
+      "15440/441",
+      "50"
+    ],
+    "rule": "bendcheck",
+    "marker": "hatch-shut",
+    "residual_ms": "5/441",
+    "decision": "CHECK_CLOCK",
+    "slope_ppm": "5000"
+  },
+  "hidden-splice": {
+    "errors_ms": [
+      "0",
+      "0",
+      "90",
+      "0"
+    ],
+    "rule": "bendcheck",
+    "marker": "hatch-shut",
+    "residual_ms": "90",
+    "decision": "INSPECT_EDIT",
+    "inspect_span": [
+      "cup-down",
+      "tail-pop"
+    ]
+  }
+}

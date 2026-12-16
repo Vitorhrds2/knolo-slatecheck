@@ -1,0 +1,16 @@
+{
+  "name": "knolo-slatecheck",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "python3 -m unittest -v && python3 proof.py verify",
+    "demo": "python3 slatecheck.py examples/session.json",
+    "replay": "python3 proof.py replay"
+  },
+  "dependencies": {
+    "@knolo/box": "0.1.2",
+    "@knolo/cli": "6.2.11",
+    "@knolo/mcp": "0.2.4"
+  }
+}
