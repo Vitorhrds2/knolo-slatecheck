@@ -128,7 +128,11 @@ def collect(home, source, out):
 
 
 def explain(session, notes):
-    report = inspect(load(session))
+    return explain_data(load(session), notes)
+
+
+def explain_data(data, notes):
+    report = inspect(data)
     for row in report.values():
         key = row["rule"]
         body = notes[key].split("\n\n# ", 1)[-1]

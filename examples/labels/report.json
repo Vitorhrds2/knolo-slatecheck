@@ -1,0 +1,24 @@
+{
+  "dub": {
+    "errors_ms": [
+      "0",
+      "0",
+      "90",
+      "0"
+    ],
+    "rule": "bendcheck",
+    "marker": "hatch-shut",
+    "residual_ms": "90",
+    "decision": "INSPECT_EDIT",
+    "inspect_span": [
+      "cup-down",
+      "tail-pop"
+    ],
+    "guidance": "If any residual exceeds the budget, hold the global retime. Inspect the adjacent spans for a dropped pause, alternate edit or mismatched marker. A +90 ms middle error between two zero errors survives any endpoint-only test. Add landmarks on both sides before changing audio.",
+    "verified_query": {
+      "question": "interpolate endpoints",
+      "objectId": "sha256-c8856758bb57dbb9cf7b2c4a6b9e9c33dcae0e2194b54980eb5908dc91a14610",
+      "bundleSha256": "sha256-379ca1c19de704725477136fa22f2d40e77802387deea138716faedc6bf79c1e"
+    }
+  }
+}

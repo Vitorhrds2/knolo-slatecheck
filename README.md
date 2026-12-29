@@ -5,7 +5,9 @@ Stretching the whole track would disturb both good endpoints. SlateCheck flags
 the two spans around that hatch and retrieves the inspection advice from a
 pinned Knolo image. A different take with the same start needs a clock check.
 
-[Try the four takes](examples/session.json) · [Read the verified report](examples/verified.json) · [Inspect the rules](skills) · [Check the receipts](evidence)
+![The third marker is 90 ms late in one take. The other take drifts 50 ms over ten seconds.](examples/labels/timing.png)
+
+[Use Audacity labels](#bring-a-review-region-back-to-audacity) · [Try the four takes](examples/session.json) · [Read the verified report](examples/verified.json) · [Inspect the rules](skills) · [Check the receipts](evidence)
 
 | Synthetic take | Observation | Next step | Query receipt |
 | --- | --- | --- | --- |
@@ -34,6 +36,42 @@ Use a nonnegative integer tolerance in milliseconds. Positive errors mean late.
 Times are exact rational strings, so `5/441` ms stays visible. Hand-pair the
 same event in each render. This checks the sampled landmarks only. It cannot
 infer lip sync, measure markers from audio or identify the cause of a mismatch.
+
+## Bring a review region back to Audacity
+
+Use two **point** label exports from the same edit. Name matching sounds
+identically, in playback order. Export one track at a time. After installing
+the locked dependencies above, try the bundled synthetic tracks.
+
+```sh
+python3 labels.py examples/labels/reference.txt examples/labels/dub.txt --budget-ms 5 --out review
+diff -u examples/labels/review.txt review/review.txt
+diff -u examples/labels/report.json review/report.json
+```
+
+Choose a fresh output directory each time. In the **dub** project, use
+**File → Import → Labels** to load [review.txt](examples/labels/review.txt).
+Select the region to audition 3–11 seconds. The point label at 8.09 seconds
+marks the third sound, 90 ms later than predicted. Check the picture and
+add neighboring markers before moving audio. The other three decisions
+produce one region covering the measured interval.
+
+The region includes the first 12 hex digits of the published query bundle
+digest. Find the full digest, retrieved rule and exact offsets in
+[report.json](examples/labels/report.json). The prefix is a lookup aid.
+The command checks the complete bundles and replays all three fixed MCP
+queries before writing anything to the output folder. No marker names,
+file paths or timings enter the queries. Keep the report private if your
+own marker names contain sensitive details.
+
+[Audacity format](https://manual.audacityteam.org/man/importing_and_exporting_labels.html)
+supported here is UTF-8 with three tab-separated fields per line, equal start
+and end in nonnegative seconds (decimal point, up to six fractional digits)
+and a unique printable name. Use at least three points. Regions, spectral
+rows, reordered names and extra precision are rejected. Integer microseconds
+preserve the exported timestamps. For sample-level precision, use the JSON
+workflow above. Neither workflow changes audio or verifies your choice of
+landmarks.
 
 ## Verify this edition
 
@@ -74,5 +112,5 @@ The 5 ms budget and all takes are illustrative. Calibrate with your own markers.
 
 Original Lane 3 entry for [Knolo #294](https://github.com/HiveForensics-AI/knolo-core/issues/294)
 by @Vitorhrds2, licensed under [Apache-2.0](LICENSE). OpenAI Codex created the
-notes, examples, implementation and tests, ran the verification, and prepared
-the submission on the entrant's behalf.
+notes, examples, implementation, Audacity workflow, chart and tests, ran the
+verification, and prepared the submission on the entrant's behalf.
