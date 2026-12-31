@@ -73,6 +73,36 @@ preserve the exported timestamps. For sample-level precision, use the JSON
 workflow above. Neither workflow changes audio or verifies your choice of
 landmarks.
 
+## Check a handoff before importing
+
+Two cuts can produce **identical** offsets and review regions. In the example,
+move the first pop from 1 s to 0.5 s in both tracks. The hatch still slips by
+90 ms. The Knolo query still verifies. Which cut did the editor review?
+
+Keep the whole output folder. After installing the dependencies above,
+try the bundled handoff. Replace the last argument with your own review
+folder when you have the matching inputs and tolerance.
+
+```sh
+python3 labels.py examples/labels/reference.txt examples/labels/dub.txt --budget-ms 5 --check examples/labels
+# Expected: Match: label session, verified report and review track.
+python3 -m unittest -v test_handoff.HandoffTests.test_equal_offsets_and_equal_review_can_hide_another_session
+```
+
+The check runs locally and leaves the review untouched. A mismatch exits
+with status 2. Check the named file before re-exporting into a new folder.
+
+| Check | What it catches |
+| --- | --- |
+| `session.sha256` | Different names, positions on either clock, order or budget. Equivalent decimal formats and line endings normalize to the same session. |
+| Knolo receipt verification and MCP replay | A broken pack, query or guidance lookup. Only the three fixed queries reach MCP. |
+| `report.json` and `review.txt` | Any byte difference from the regenerated advice, full query citation or import track. Preserve output bytes in transit. |
+
+Old exports lack the session digest and need a fresh export. The digest is
+a local mix-up check. It provides no proof of authorship or audio identity.
+A person who can replace the entire handoff can also regenerate it.
+Keep all three files private when working with real annotations.
+
 ## Verify this edition
 
 ```text

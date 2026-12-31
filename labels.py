@@ -1,5 +1,7 @@
 """Local Audacity point labels -> verified advice and a review track. No audio."""
 import argparse
+import hashlib
+import json
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
@@ -68,8 +70,13 @@ def track(session, row):
     return f"{seconds(ticks[0])}\t{seconds(ticks[-1])}\t{line}\n"
 
 
-def export(session, destination):
-    require(not destination.exists(), "choose a new output folder")
+def fingerprint(session):
+    """Bind normalized point names, both clocks and tolerance locally."""
+    data = json.dumps(session, sort_keys=True, separators=(",", ":")).encode("ascii")
+    return (hashlib.sha256(b"slatecheck-labels-v1\0" + data).hexdigest() + "\n").encode("ascii")
+
+
+def render(session):
     with TemporaryDirectory() as tmp:
         home = Path(tmp).resolve()
         proof.verify(home, proof.PACK)
@@ -77,11 +84,32 @@ def export(session, destination):
         fresh.mkdir()
         notes = proof.collect(home, proof.PACK, fresh)
         report = proof.explain_data(session, notes)
-        text = track(session, report["dub"])
+    return {"report.json": (json.dumps(report, indent=2) + "\n").encode("utf8"),
+            "review.txt": track(session, report["dub"]).encode("utf8")}
+
+
+def export(session, destination):
+    require(not destination.exists(), "choose a new output folder")
+    files = render(session)
     destination.mkdir(mode=0o700)
-    proof.save(destination / "report.json", report)
-    (destination / "review.txt").write_text(text, encoding="utf8")
-    print(text, end="")
+    for name, data in files.items():
+        (destination / name).write_bytes(data)
+    (destination / "session.sha256").write_bytes(fingerprint(session))
+    print(files["review.txt"].decode("utf8"), end="")
+
+
+def compare(path, expected):
+    require(not path.is_symlink() and path.is_file(), f"{path.name}: need a regular file")
+    with path.open("rb") as f:
+        require(f.read(len(expected) + 1) == expected,
+                f"{path.name}: mismatch, check the inputs and export a fresh review")
+
+
+def check_review(session, folder):
+    """Reject stale inputs cheaply, then reproduce both outputs from the pinned pack."""
+    compare(folder / "session.sha256", fingerprint(session))
+    for name, data in render(session).items():
+        compare(folder / name, data)
 
 
 if __name__ == "__main__":
@@ -89,9 +117,16 @@ if __name__ == "__main__":
     cli.add_argument("reference", type=Path)
     cli.add_argument("dub", type=Path)
     cli.add_argument("--budget-ms", type=int, required=True)
-    cli.add_argument("--out", type=Path, required=True)
+    mode = cli.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--out", type=Path, help="write a fresh review directory")
+    mode.add_argument("--check", type=Path, help="replay and check an existing review, read-only")
     args = cli.parse_args()
     try:
-        export(pair(args.reference, args.dub, args.budget_ms), args.out)
+        session = pair(args.reference, args.dub, args.budget_ms)
+        if args.check:
+            check_review(session, args.check)
+            print("Match: label session, verified report and review track.")
+        else:
+            export(session, args.out)
     except (ValueError, OSError, RuntimeError) as exc:
         cli.error(str(exc))
